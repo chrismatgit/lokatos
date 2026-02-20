@@ -1,0 +1,694 @@
+// filepath: /Users/christianmatabaro/Lokatos/frontend/src/pages/reports/Reports.jsx
+import { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { toast } from 'react-hot-toast';
+import {
+  Box,
+  Typography,
+  Paper,
+  Grid,
+  Card,
+  CardContent,
+  Button,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Chip,
+  Menu,
+  CircularProgress,
+  Alert,
+  Avatar,
+  alpha,
+  Divider,
+  Skeleton,
+} from '@mui/material';
+import {
+  Download as DownloadIcon,
+  TableChart as ExcelIcon,
+  TrendingUp as TrendingUpIcon,
+  TrendingDown as TrendingDownIcon,
+  AttachMoney as MoneyIcon,
+  Home as HomeIcon,
+  People as PeopleIcon,
+  Receipt as ReceiptIcon,
+  Assessment as ReportIcon,
+  Refresh as RefreshIcon,
+  Build as MaintenanceIcon,
+  Warning as WarningIcon,
+} from '@mui/icons-material';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  LineElement,
+  PointElement,
+  ArcElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
+import { Bar, Doughnut, Pie } from 'react-chartjs-2';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
+import {
+  fetchDashboardStats,
+  fetchRevenueChart,
+  fetchOccupancyChart,
+  exportReport,
+  clearError,
+} from '../../redux/slices/reportSlice';
+import { fetchBuildings } from '../../redux/slices/buildingSlice';
+
+// Register ChartJS components
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  LineElement,
+  PointElement,
+  ArcElement,
+  Title,
+  Tooltip,
+  Legend
+);
+
+const Reports = () => {
+  const dispatch = useDispatch();
+  const { dashboardStats, revenueChart, occupancyChart, isLoading, isExporting, error } = useSelector(
+    (state) => state.reports
+  );
+  const { buildings } = useSelector((state) => state.buildings);
+
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [selectedBuilding, setSelectedBuilding] = useState('');
+  const [months, setMonths] = useState(6);
+
+  // Fetch data on mount
+  useEffect(() => {
+    dispatch(fetchBuildings({ limit: 100 }));
+    loadReportData();
+  }, [dispatch]);
+
+  // Reload when filters change
+  useEffect(() => {
+    loadReportData();
+  }, [selectedBuilding, months]);
+
+  const loadReportData = () => {
+    const params = {};
+    if (selectedBuilding) params.buildingId = selectedBuilding;
+    
+    dispatch(fetchDashboardStats(params));
+    dispatch(fetchRevenueChart({ ...params, months }));
+    dispatch(fetchOccupancyChart(params));
+  };
+
+  const handleRefresh = () => {
+    loadReportData();
+    toast.success('Données actualisées');
+  };
+
+  const handleMenuOpen = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleExport = async (type) => {
+    handleMenuClose();
+    const params = {};
+    if (selectedBuilding) params.buildingId = selectedBuilding;
+    
+    try {
+      await dispatch(exportReport({ type, params })).unwrap();
+      toast.success('Rapport exporté avec succès');
+    } catch (error) {
+      toast.error(error || 'Erreur lors de l\'export');
+    }
+  };
+
+  // Process revenue chart data
+  const getRevenueChartData = () => {
+    if (!revenueChart?.revenue) {
+      return {
+        labels: [],
+        datasets: [{
+          label: 'Revenus (USD)',
+          data: [],
+          backgroundColor: 'rgba(102, 126, 234, 0.8)',
+          borderColor: 'rgba(102, 126, 234, 1)',
+          borderWidth: 2,
+        }],
+      };
+    }
+
+    const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+    const labels = revenueChart.revenue.map(r => `${monthNames[r._id.month - 1] || r._id.month} ${r._id.year}`);
+    const data = revenueChart.revenue.map(r => r.collected || 0);
+
+    return {
+      labels,
+      datasets: [
+        {
+          label: 'Revenus collectés (USD)',
+          data,
+          backgroundColor: 'rgba(102, 126, 234, 0.8)',
+          borderColor: 'rgba(102, 126, 234, 1)',
+          borderWidth: 2,
+          borderRadius: 8,
+        },
+      ],
+    };
+  };
+
+  // Process payment status data
+  const getPaymentStatusData = () => {
+    const stats = dashboardStats?.payments || {};
+    return {
+      labels: ['Payé', 'En attente', 'En retard'],
+      datasets: [
+        {
+          data: [
+            stats.paidCount || 0,
+            stats.pendingCount || 0,
+            0, // API doesn't separate overdue, could be added
+          ],
+          backgroundColor: [
+            'rgba(76, 175, 80, 0.8)',
+            'rgba(255, 193, 7, 0.8)',
+            'rgba(244, 67, 54, 0.8)',
+          ],
+          borderColor: [
+            'rgba(76, 175, 80, 1)',
+            'rgba(255, 193, 7, 1)',
+            'rgba(244, 67, 54, 1)',
+          ],
+          borderWidth: 2,
+        },
+      ],
+    };
+  };
+
+  // Process unit status data
+  const getUnitStatusData = () => {
+    const units = dashboardStats?.units || {};
+    return {
+      labels: ['Occupé', 'Vacant', 'Maintenance', 'Réservé'],
+      datasets: [
+        {
+          data: [
+            units.occupied || 0,
+            units.vacant || 0,
+            units.maintenance || 0,
+            units.reserved || 0,
+          ],
+          backgroundColor: [
+            'rgba(102, 126, 234, 0.8)',
+            'rgba(255, 152, 0, 0.8)',
+            'rgba(158, 158, 158, 0.8)',
+            'rgba(103, 58, 183, 0.8)',
+          ],
+          borderColor: [
+            'rgba(102, 126, 234, 1)',
+            'rgba(255, 152, 0, 1)',
+            'rgba(158, 158, 158, 1)',
+            'rgba(103, 58, 183, 1)',
+          ],
+          borderWidth: 2,
+        },
+      ],
+    };
+  };
+
+  // Chart options
+  const barChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        display: true,
+        position: 'top',
+      },
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {
+          callback: (value) => `$${value.toLocaleString()}`,
+        },
+      },
+    },
+  };
+
+  const pieChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+      },
+    },
+  };
+
+  // Stat cards configuration
+  const stats = dashboardStats || {};
+  const payments = stats.payments || {};
+  const units = stats.units || {};
+  const maintenance = stats.maintenance || {};
+
+  const statCards = [
+    {
+      title: 'Revenus ce mois',
+      value: `$${(payments.collectedRent || 0).toLocaleString()}`,
+      subtitle: `Taux: ${payments.collectionRate || 0}%`,
+      icon: MoneyIcon,
+      gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      trend: payments.collectionRate >= 80 ? 'up' : 'down',
+    },
+    {
+      title: 'Taux d\'occupation',
+      value: `${stats.occupancyRate || 0}%`,
+      subtitle: `${units.occupied || 0}/${units.total || 0} unités`,
+      icon: HomeIcon,
+      gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+      trend: stats.occupancyRate >= 80 ? 'up' : 'down',
+    },
+    {
+      title: 'Locataires actifs',
+      value: stats.tenants || 0,
+      subtitle: `${stats.expiringLeases || 0} baux expirant`,
+      icon: PeopleIcon,
+      gradient: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
+    },
+    {
+      title: 'Impayés',
+      value: `$${(payments.outstandingRent || 0).toLocaleString()}`,
+      subtitle: `${payments.pendingCount || 0} en attente`,
+      icon: WarningIcon,
+      gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+      trend: 'warning',
+    },
+  ];
+
+  return (
+    <Box>
+      {/* Header */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Avatar
+            sx={{
+              width: 48,
+              height: 48,
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            }}
+          >
+            <ReportIcon sx={{ fontSize: 28 }} />
+          </Avatar>
+          <Box>
+            <Typography variant="h4" fontWeight="bold" color="text.primary">
+              Rapports & Analyses
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Statistiques et données en temps réel
+            </Typography>
+          </Box>
+        </Box>
+        <Box sx={{ display: 'flex', gap: 2 }}>
+          <Button
+            variant="outlined"
+            startIcon={<RefreshIcon />}
+            onClick={handleRefresh}
+            disabled={isLoading}
+          >
+            Actualiser
+          </Button>
+          <Button
+            variant="contained"
+            startIcon={isExporting ? <CircularProgress size={20} color="inherit" /> : <DownloadIcon />}
+            onClick={handleMenuOpen}
+            disabled={isExporting}
+            sx={{
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              '&:hover': {
+                background: 'linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%)',
+              },
+            }}
+          >
+            Exporter
+          </Button>
+        </Box>
+      </Box>
+
+      {/* Export Menu */}
+      <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
+        <MenuItem onClick={() => handleExport('rent-collection')}>
+          <ExcelIcon sx={{ mr: 1, color: '#10b981' }} /> Rapport des loyers
+        </MenuItem>
+        <MenuItem onClick={() => handleExport('arrears')}>
+          <ExcelIcon sx={{ mr: 1, color: '#f59e0b' }} /> Rapport des arriérés
+        </MenuItem>
+        <MenuItem onClick={() => handleExport('occupancy')}>
+          <ExcelIcon sx={{ mr: 1, color: '#3b82f6' }} /> Rapport d'occupation
+        </MenuItem>
+        <MenuItem onClick={() => handleExport('maintenance')}>
+          <ExcelIcon sx={{ mr: 1, color: '#8b5cf6' }} /> Rapport maintenance
+        </MenuItem>
+        <MenuItem onClick={() => handleExport('revenue')}>
+          <ExcelIcon sx={{ mr: 1, color: '#667eea' }} /> Rapport des revenus
+        </MenuItem>
+      </Menu>
+
+      {/* Error Alert */}
+      {error && (
+        <Alert severity="error" sx={{ mb: 3 }} onClose={() => dispatch(clearError())}>
+          {error}
+        </Alert>
+      )}
+
+      {/* Filters */}
+      <Paper elevation={0} sx={{ p: 2.5, mb: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+        <Grid container spacing={2} alignItems="center">
+          <Grid item xs={12} sm={6} md={4}>
+            <FormControl fullWidth size="small">
+              <InputLabel>Bâtiment</InputLabel>
+              <Select
+                value={selectedBuilding}
+                onChange={(e) => setSelectedBuilding(e.target.value)}
+                label="Bâtiment"
+              >
+                <MenuItem value="">
+                  <em>Tous les bâtiments</em>
+                </MenuItem>
+                {buildings.map((building) => (
+                  <MenuItem key={building._id} value={building._id}>
+                    {building.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Grid>
+          <Grid item xs={12} sm={6} md={4}>
+            <FormControl fullWidth size="small">
+              <InputLabel>Période</InputLabel>
+              <Select
+                value={months}
+                onChange={(e) => setMonths(e.target.value)}
+                label="Période"
+              >
+                <MenuItem value={3}>3 derniers mois</MenuItem>
+                <MenuItem value={6}>6 derniers mois</MenuItem>
+                <MenuItem value={12}>12 derniers mois</MenuItem>
+              </Select>
+            </FormControl>
+          </Grid>
+        </Grid>
+      </Paper>
+
+      {/* Summary Cards */}
+      <Grid container spacing={3} sx={{ mb: 4 }}>
+        {statCards.map((stat, index) => (
+          <Grid item xs={12} sm={6} md={3} key={index}>
+            <Card
+              elevation={0}
+              sx={{
+                background: stat.gradient,
+                color: 'white',
+                borderRadius: 3,
+                position: 'relative',
+                overflow: 'hidden',
+              }}
+            >
+              <CardContent sx={{ p: 3 }}>
+                {isLoading ? (
+                  <Box>
+                    <Skeleton variant="text" width="60%" sx={{ bgcolor: 'rgba(255,255,255,0.2)' }} />
+                    <Skeleton variant="text" width="80%" height={40} sx={{ bgcolor: 'rgba(255,255,255,0.2)' }} />
+                    <Skeleton variant="text" width="50%" sx={{ bgcolor: 'rgba(255,255,255,0.2)' }} />
+                  </Box>
+                ) : (
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <Box>
+                      <Typography variant="body2" sx={{ opacity: 0.9, mb: 0.5 }}>
+                        {stat.title}
+                      </Typography>
+                      <Typography variant="h4" fontWeight="bold">
+                        {stat.value}
+                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
+                        {stat.trend === 'up' && <TrendingUpIcon sx={{ fontSize: 18, mr: 0.5 }} />}
+                        {stat.trend === 'down' && <TrendingDownIcon sx={{ fontSize: 18, mr: 0.5 }} />}
+                        <Typography variant="body2" sx={{ opacity: 0.9 }}>
+                          {stat.subtitle}
+                        </Typography>
+                      </Box>
+                    </Box>
+                    <Avatar
+                      sx={{
+                        bgcolor: 'rgba(255, 255, 255, 0.2)',
+                        width: 56,
+                        height: 56,
+                      }}
+                    >
+                      <stat.icon sx={{ fontSize: 32 }} />
+                    </Avatar>
+                  </Box>
+                )}
+              </CardContent>
+              <Box
+                sx={{
+                  position: 'absolute',
+                  bottom: -30,
+                  right: -30,
+                  width: 100,
+                  height: 100,
+                  borderRadius: '50%',
+                  bgcolor: 'rgba(255, 255, 255, 0.1)',
+                }}
+              />
+            </Card>
+          </Grid>
+        ))}
+      </Grid>
+
+      {/* Charts Section */}
+      <Grid container spacing={3}>
+        {/* Revenue Chart */}
+        <Grid item xs={12} md={8}>
+          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h6" gutterBottom fontWeight="bold">
+              Évolution des revenus ({months} derniers mois)
+            </Typography>
+            <Box sx={{ height: 350 }}>
+              {isLoading ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                  <CircularProgress />
+                </Box>
+              ) : (
+                <Bar data={getRevenueChartData()} options={barChartOptions} />
+              )}
+            </Box>
+          </Paper>
+        </Grid>
+
+        {/* Payment Status */}
+        <Grid item xs={12} md={4}>
+          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h6" gutterBottom fontWeight="bold">
+              Statut des paiements
+            </Typography>
+            <Box sx={{ height: 350 }}>
+              {isLoading ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                  <CircularProgress />
+                </Box>
+              ) : (
+                <Doughnut data={getPaymentStatusData()} options={pieChartOptions} />
+              )}
+            </Box>
+          </Paper>
+        </Grid>
+
+        {/* Unit Status */}
+        <Grid item xs={12} md={6}>
+          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h6" gutterBottom fontWeight="bold">
+              Occupation des unités
+            </Typography>
+            <Box sx={{ height: 300 }}>
+              {isLoading ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                  <CircularProgress />
+                </Box>
+              ) : (
+                <Pie data={getUnitStatusData()} options={pieChartOptions} />
+              )}
+            </Box>
+          </Paper>
+        </Grid>
+
+        {/* Occupancy by Building */}
+        <Grid item xs={12} md={6}>
+          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h6" gutterBottom fontWeight="bold">
+              Occupation par bâtiment
+            </Typography>
+            <TableContainer sx={{ maxHeight: 300 }}>
+              {isLoading ? (
+                <Box sx={{ p: 2 }}>
+                  {[1, 2, 3, 4].map((i) => (
+                    <Skeleton key={i} variant="text" height={40} sx={{ mb: 1 }} />
+                  ))}
+                </Box>
+              ) : (
+                <Table size="small" stickyHeader>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 600, bgcolor: 'grey.50' }}>Bâtiment</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 600, bgcolor: 'grey.50' }}>Total</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 600, bgcolor: 'grey.50' }}>Occupé</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 600, bgcolor: 'grey.50' }}>Taux</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {occupancyChart && occupancyChart.length > 0 ? (
+                      occupancyChart.map((item, idx) => (
+                        <TableRow key={idx} hover>
+                          <TableCell>{item.building}</TableCell>
+                          <TableCell align="center">{item.total}</TableCell>
+                          <TableCell align="center">{item.occupied}</TableCell>
+                          <TableCell align="center">
+                            <Chip
+                              label={`${item.occupancyRate}%`}
+                              size="small"
+                              color={parseFloat(item.occupancyRate) >= 80 ? 'success' : parseFloat(item.occupancyRate) >= 50 ? 'warning' : 'error'}
+                            />
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
+                          <Typography color="text.secondary">Aucune donnée disponible</Typography>
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              )}
+            </TableContainer>
+          </Paper>
+        </Grid>
+
+        {/* Maintenance Summary */}
+        <Grid item xs={12} md={6}>
+          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h6" gutterBottom fontWeight="bold">
+              Résumé maintenance
+            </Typography>
+            <Grid container spacing={2}>
+              <Grid item xs={6}>
+                <Box sx={{ p: 2, bgcolor: alpha('#f59e0b', 0.1), borderRadius: 2, textAlign: 'center' }}>
+                  <Typography variant="h3" fontWeight="bold" color="#f59e0b">
+                    {isLoading ? <Skeleton width={60} sx={{ mx: 'auto' }} /> : maintenance.submitted || 0}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">Soumises</Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+                <Box sx={{ p: 2, bgcolor: alpha('#3b82f6', 0.1), borderRadius: 2, textAlign: 'center' }}>
+                  <Typography variant="h3" fontWeight="bold" color="#3b82f6">
+                    {isLoading ? <Skeleton width={60} sx={{ mx: 'auto' }} /> : maintenance['in-progress'] || 0}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">En cours</Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+                <Box sx={{ p: 2, bgcolor: alpha('#10b981', 0.1), borderRadius: 2, textAlign: 'center' }}>
+                  <Typography variant="h3" fontWeight="bold" color="#10b981">
+                    {isLoading ? <Skeleton width={60} sx={{ mx: 'auto' }} /> : maintenance.completed || 0}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">Terminées</Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+                <Box sx={{ p: 2, bgcolor: alpha('#667eea', 0.1), borderRadius: 2, textAlign: 'center' }}>
+                  <Typography variant="h3" fontWeight="bold" color="#667eea">
+                    {isLoading ? <Skeleton width={60} sx={{ mx: 'auto' }} /> : maintenance.total || 0}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">Total</Typography>
+                </Box>
+              </Grid>
+            </Grid>
+          </Paper>
+        </Grid>
+
+        {/* Quick Stats */}
+        <Grid item xs={12} md={6}>
+          <Paper elevation={0} sx={{ p: 3, borderRadius: 3, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="h6" gutterBottom fontWeight="bold">
+              Statistiques rapides
+            </Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2, bgcolor: 'grey.50', borderRadius: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Avatar sx={{ bgcolor: alpha('#667eea', 0.1) }}>
+                    <HomeIcon sx={{ color: '#667eea' }} />
+                  </Avatar>
+                  <Typography fontWeight={500}>Bâtiments</Typography>
+                </Box>
+                <Typography variant="h5" fontWeight="bold">
+                  {isLoading ? <Skeleton width={40} /> : stats.buildings || 0}
+                </Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2, bgcolor: 'grey.50', borderRadius: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Avatar sx={{ bgcolor: alpha('#10b981', 0.1) }}>
+                    <ReceiptIcon sx={{ color: '#10b981' }} />
+                  </Avatar>
+                  <Typography fontWeight={500}>Loyer attendu</Typography>
+                </Box>
+                <Typography variant="h5" fontWeight="bold">
+                  {isLoading ? <Skeleton width={80} /> : `$${(payments.expectedRent || 0).toLocaleString()}`}
+                </Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2, bgcolor: 'grey.50', borderRadius: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Avatar sx={{ bgcolor: alpha('#f59e0b', 0.1) }}>
+                    <WarningIcon sx={{ color: '#f59e0b' }} />
+                  </Avatar>
+                  <Typography fontWeight={500}>Baux expirant (30j)</Typography>
+                </Box>
+                <Typography variant="h5" fontWeight="bold" color={stats.expiringLeases > 0 ? 'warning.main' : 'inherit'}>
+                  {isLoading ? <Skeleton width={40} /> : stats.expiringLeases || 0}
+                </Typography>
+              </Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2, bgcolor: 'grey.50', borderRadius: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Avatar sx={{ bgcolor: alpha('#8b5cf6', 0.1) }}>
+                    <MoneyIcon sx={{ color: '#8b5cf6' }} />
+                  </Avatar>
+                  <Typography fontWeight={500}>Dépenses ce mois</Typography>
+                </Box>
+                <Typography variant="h5" fontWeight="bold">
+                  {isLoading ? <Skeleton width={80} /> : `$${(stats.monthlyExpenses || 0).toLocaleString()}`}
+                </Typography>
+              </Box>
+            </Box>
+          </Paper>
+        </Grid>
+      </Grid>
+    </Box>
+  );
+};
+
+export default Reports;

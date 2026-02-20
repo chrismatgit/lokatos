@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenant Modal Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-info {
+            background: #f0f8ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .success {
+            color: #28a745;
+        }
+        .error {
+            color: #dc3545;
+        }
+        .step {
+            margin: 10px 0;
+            padding: 10px;
+            border-left: 3px solid #007bff;
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏠 LOKATOS - Tenant Modal Debug Test</h1>
+    
+    <div class="test-info">
+        <h3>Test: Units Display After Building Selection</h3>
+        <p>This test verifies that units appear in the dropdown after selecting a building in the tenant creation modal.</p>
+    </div>
+
+    <h2>Test Steps:</h2>
+    
+    <div class="step">
+        <strong>Step 1:</strong> Navigate to <a href="http://localhost:5173/tenants" target="_blank">http://localhost:5173/tenants</a>
+    </div>
+    
+    <div class="step">
+        <strong>Step 2:</strong> Login if required (admin@lokatos.com / Admin123!)
+    </div>
+    
+    <div class="step">
+        <strong>Step 3:</strong> Click the "Nouveau locataire" button to open the tenant modal
+    </div>
+    
+    <div class="step">
+        <strong>Step 4:</strong> Select a building from the "Immeuble" dropdown
+    </div>
+    
+    <div class="step">
+        <strong>Step 5:</strong> Verify that units appear in the "Unité" dropdown
+    </div>
+
+    <h2>Expected Results:</h2>
+    <ul>
+        <li class="success">✅ Units dropdown should be populated after selecting a building</li>
+        <li class="success">✅ Only vacant units (or current tenant's unit if editing) should be shown</li>
+        <li class="success">✅ Units should be filtered by the selected building</li>
+    </ul>
+
+    <h2>Implementation Changes:</h2>
+    <ul>
+        <li>✅ Added <code>fetchAllUnits</code> action to unitSlice.js</li>
+        <li>✅ Updated TenantModal to use <code>allUnits</code> instead of paginated <code>units</code></li>
+        <li>✅ Added <code>allUnits</code> state to store all units for forms/modals</li>
+        <li>✅ Updated Tenants.jsx to fetch all units for the modal</li>
+        <li>✅ Improved unit filtering logic to check if allUnits is loaded</li>
+    </ul>
+
+    <p><strong>Note:</strong> If units are still not displaying, check the browser console for errors and verify that the backend API call <code>GET /api/v1/units?limit=1000</code> returns data.</p>
+</body>
+</html>

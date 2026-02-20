@@ -1,0 +1,372 @@
+// French translations for the application
+export const FR = {
+  // General
+  app: {
+    name: 'Lokatos',
+    tagline: 'Gestion Immobilière',
+  },
+  
+  // Navigation
+  nav: {
+    dashboard: 'Tableau de bord',
+    buildings: 'Immeubles',
+    units: 'Unités',
+    tenants: 'Locataires',
+    leases: 'Baux',
+    payments: 'Paiements',
+    maintenance: 'Maintenance',
+    documents: 'Documents',
+    reports: 'Rapports',
+    settings: 'Paramètres',
+    users: 'Utilisateurs',
+    profile: 'Mon Profil',
+    logout: 'Déconnexion',
+  },
+  
+  // Auth
+  auth: {
+    login: 'Connexion',
+    register: 'Inscription',
+    email: 'Adresse email',
+    password: 'Mot de passe',
+    confirmPassword: 'Confirmer le mot de passe',
+    firstName: 'Prénom',
+    lastName: 'Nom',
+    phone: 'Téléphone',
+    rememberMe: 'Se souvenir de moi',
+    forgotPassword: 'Mot de passe oublié?',
+    noAccount: "Vous n'avez pas de compte?",
+    hasAccount: 'Vous avez déjà un compte?',
+    loginSuccess: 'Connexion réussie',
+    logoutSuccess: 'Déconnexion réussie',
+    registerSuccess: 'Inscription réussie',
+  },
+  
+  // Common actions
+  actions: {
+    add: 'Ajouter',
+    edit: 'Modifier',
+    delete: 'Supprimer',
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+    confirm: 'Confirmer',
+    search: 'Rechercher',
+    filter: 'Filtrer',
+    export: 'Exporter',
+    import: 'Importer',
+    download: 'Télécharger',
+    upload: 'Téléverser',
+    print: 'Imprimer',
+    refresh: 'Actualiser',
+    view: 'Voir',
+    close: 'Fermer',
+    back: 'Retour',
+    next: 'Suivant',
+    previous: 'Précédent',
+    submit: 'Soumettre',
+    reset: 'Réinitialiser',
+    loading: 'Chargement...',
+    noData: 'Aucune donnée disponible',
+  },
+  
+  // Buildings
+  buildings: {
+    title: 'Immeubles',
+    addBuilding: 'Ajouter un immeuble',
+    editBuilding: 'Modifier l\'immeuble',
+    buildingDetails: 'Détails de l\'immeuble',
+    name: 'Nom de l\'immeuble',
+    type: 'Type',
+    address: 'Adresse',
+    city: 'Ville',
+    country: 'Pays',
+    totalUnits: 'Nombre d\'unités',
+    totalFloors: 'Nombre d\'étages',
+    yearBuilt: 'Année de construction',
+    description: 'Description',
+    amenities: 'Commodités',
+    types: {
+      residential: 'Résidentiel',
+      commercial: 'Commercial',
+      mixed: 'Mixte',
+    },
+  },
+  
+  // Units
+  units: {
+    title: 'Unités',
+    addUnit: 'Ajouter une unité',
+    editUnit: 'Modifier l\'unité',
+    unitDetails: 'Détails de l\'unité',
+    unitNumber: 'Numéro',
+    floor: 'Étage',
+    type: 'Type',
+    bedrooms: 'Chambres',
+    bathrooms: 'Salles de bain',
+    size: 'Surface (m²)',
+    rentAmount: 'Loyer',
+    depositAmount: 'Caution',
+    status: 'Statut',
+    types: {
+      apartment: 'Appartement',
+      shop: 'Boutique',
+      office: 'Bureau',
+      warehouse: 'Entrepôt',
+    },
+    statuses: {
+      available: 'Disponible',
+      occupied: 'Occupé',
+      maintenance: 'En maintenance',
+      reserved: 'Réservé',
+    },
+  },
+  
+  // Tenants
+  tenants: {
+    title: 'Locataires',
+    addTenant: 'Ajouter un locataire',
+    editTenant: 'Modifier le locataire',
+    tenantDetails: 'Détails du locataire',
+    firstName: 'Prénom',
+    lastName: 'Nom',
+    email: 'Email',
+    phone: 'Téléphone',
+    idType: 'Type de pièce d\'identité',
+    idNumber: 'Numéro de pièce d\'identité',
+    dateOfBirth: 'Date de naissance',
+    occupation: 'Profession',
+    employer: 'Employeur',
+    monthlyIncome: 'Revenu mensuel',
+    emergencyContact: 'Contact d\'urgence',
+    currentUnit: 'Unité actuelle',
+  },
+  
+  // Leases
+  leases: {
+    title: 'Baux',
+    addLease: 'Nouveau bail',
+    editLease: 'Modifier le bail',
+    leaseDetails: 'Détails du bail',
+    startDate: 'Date de début',
+    endDate: 'Date de fin',
+    rentAmount: 'Montant du loyer',
+    depositAmount: 'Montant de la caution',
+    depositPaid: 'Caution payée',
+    paymentDay: 'Jour de paiement',
+    status: 'Statut',
+    terms: 'Conditions',
+    tenant: 'Locataire',
+    unit: 'Unité',
+    terminate: 'Résilier',
+    renew: 'Renouveler',
+    generateContract: 'Générer le contrat',
+    statuses: {
+      active: 'Actif',
+      expired: 'Expiré',
+      terminated: 'Résilié',
+      pending: 'En attente',
+    },
+  },
+  
+  // Payments
+  payments: {
+    title: 'Paiements',
+    addPayment: 'Enregistrer un paiement',
+    editPayment: 'Modifier le paiement',
+    paymentDetails: 'Détails du paiement',
+    amount: 'Montant',
+    currency: 'Devise',
+    type: 'Type',
+    paymentMethod: 'Mode de paiement',
+    status: 'Statut',
+    paymentDate: 'Date de paiement',
+    dueDate: 'Date d\'échéance',
+    reference: 'Référence',
+    lateFee: 'Frais de retard',
+    generateReceipt: 'Générer le reçu',
+    types: {
+      rent: 'Loyer',
+      deposit: 'Caution',
+      late_fee: 'Frais de retard',
+      maintenance: 'Maintenance',
+      other: 'Autre',
+    },
+    methods: {
+      cash: 'Espèces',
+      bank_transfer: 'Virement bancaire',
+      mobile_money: 'Mobile Money',
+      check: 'Chèque',
+    },
+    statuses: {
+      pending: 'En attente',
+      completed: 'Complété',
+      failed: 'Échoué',
+      cancelled: 'Annulé',
+      partial: 'Partiel',
+    },
+  },
+  
+  // Maintenance
+  maintenance: {
+    title: 'Maintenance',
+    addRequest: 'Nouvelle demande',
+    editRequest: 'Modifier la demande',
+    requestDetails: 'Détails de la demande',
+    subject: 'Sujet',
+    description: 'Description',
+    priority: 'Priorité',
+    status: 'Statut',
+    category: 'Catégorie',
+    assignedTo: 'Assigné à',
+    estimatedCost: 'Coût estimé',
+    actualCost: 'Coût réel',
+    scheduledDate: 'Date prévue',
+    completedDate: 'Date de réalisation',
+    priorities: {
+      low: 'Basse',
+      medium: 'Moyenne',
+      high: 'Haute',
+      urgent: 'Urgente',
+    },
+    statuses: {
+      pending: 'En attente',
+      in_progress: 'En cours',
+      completed: 'Terminé',
+      cancelled: 'Annulé',
+    },
+    categories: {
+      plumbing: 'Plomberie',
+      electrical: 'Électricité',
+      hvac: 'Climatisation',
+      appliances: 'Appareils',
+      structural: 'Structure',
+      other: 'Autre',
+    },
+  },
+  
+  // Documents
+  documents: {
+    title: 'Documents',
+    addDocument: 'Ajouter un document',
+    documentDetails: 'Détails du document',
+    name: 'Nom du document',
+    category: 'Catégorie',
+    file: 'Fichier',
+    uploadDate: 'Date d\'upload',
+    categories: {
+      contract: 'Contrat',
+      id_document: 'Pièce d\'identité',
+      invoice: 'Facture',
+      receipt: 'Reçu',
+      other: 'Autre',
+    },
+  },
+  
+  // Reports
+  reports: {
+    title: 'Rapports',
+    dashboard: 'Tableau de bord',
+    rentCollection: 'Collecte des loyers',
+    arrears: 'Arriérés',
+    occupancy: 'Taux d\'occupation',
+    maintenance: 'Rapport de maintenance',
+    revenue: 'Revenus',
+    profitLoss: 'Profits et pertes',
+    exportExcel: 'Exporter en Excel',
+    dateRange: 'Période',
+    from: 'Du',
+    to: 'Au',
+  },
+  
+  // Dashboard
+  dashboard: {
+    title: 'Tableau de bord',
+    totalBuildings: 'Total des immeubles',
+    totalUnits: 'Total des unités',
+    occupiedUnits: 'Unités occupées',
+    availableUnits: 'Unités disponibles',
+    totalTenants: 'Total des locataires',
+    monthlyRevenue: 'Revenus mensuels',
+    pendingPayments: 'Paiements en attente',
+    overduePayments: 'Paiements en retard',
+    maintenanceRequests: 'Demandes de maintenance',
+    expiringLeases: 'Baux expirant bientôt',
+    recentPayments: 'Paiements récents',
+    occupancyRate: 'Taux d\'occupation',
+  },
+  
+  // Settings
+  settings: {
+    title: 'Paramètres',
+    general: 'Général',
+    company: 'Entreprise',
+    companyName: 'Nom de l\'entreprise',
+    companyEmail: 'Email de l\'entreprise',
+    companyPhone: 'Téléphone de l\'entreprise',
+    companyAddress: 'Adresse de l\'entreprise',
+    currency: 'Devise par défaut',
+    exchangeRate: 'Taux de change (USD/CDF)',
+    lateFee: 'Frais de retard (%)',
+    gracePeriod: 'Période de grâce (jours)',
+    notifications: 'Notifications',
+    emailNotifications: 'Notifications par email',
+    smsNotifications: 'Notifications par SMS',
+  },
+  
+  // Users
+  users: {
+    title: 'Utilisateurs',
+    addUser: 'Ajouter un utilisateur',
+    editUser: 'Modifier l\'utilisateur',
+    userDetails: 'Détails de l\'utilisateur',
+    role: 'Rôle',
+    status: 'Statut',
+    active: 'Actif',
+    inactive: 'Inactif',
+    suspend: 'Suspendre',
+    activate: 'Activer',
+    roles: {
+      admin: 'Administrateur',
+      manager: 'Gestionnaire',
+      landlord: 'Propriétaire',
+      tenant: 'Locataire',
+      accountant: 'Comptable',
+    },
+  },
+  
+  // Notifications
+  notifications: {
+    title: 'Notifications',
+    markAllRead: 'Tout marquer comme lu',
+    noNotifications: 'Aucune notification',
+  },
+  
+  // Errors
+  errors: {
+    required: 'Ce champ est requis',
+    invalidEmail: 'Email invalide',
+    passwordMin: 'Le mot de passe doit contenir au moins 8 caractères',
+    passwordMatch: 'Les mots de passe ne correspondent pas',
+    serverError: 'Erreur serveur, veuillez réessayer',
+    unauthorized: 'Non autorisé',
+    notFound: 'Non trouvé',
+    forbidden: 'Accès interdit',
+  },
+  
+  // Success messages
+  success: {
+    created: 'Créé avec succès',
+    updated: 'Mis à jour avec succès',
+    deleted: 'Supprimé avec succès',
+    saved: 'Enregistré avec succès',
+  },
+  
+  // Confirm messages
+  confirm: {
+    delete: 'Êtes-vous sûr de vouloir supprimer cet élément?',
+    logout: 'Êtes-vous sûr de vouloir vous déconnecter?',
+    cancel: 'Êtes-vous sûr de vouloir annuler?',
+  },
+};
+
+export default FR;
